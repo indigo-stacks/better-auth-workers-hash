@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Temporary load-test Worker for Steps 2-4 of the Argon2id memory/load test.
+  // Do NOT deploy this as the production password-hasher service. Delete it
+  // with `wrangler delete --config wrangler.loadtest.jsonc` once done.
+  // Set secrets LOADTEST_TOKEN and LOADTEST_PEPPER_V1 before deploying.
+  "name": "password-hasher-loadtest",
+  "main": "src/loadtest-worker.ts",
+  "workers_dev": true,
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  }
+}
