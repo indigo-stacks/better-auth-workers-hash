@@ -1,0 +1,6 @@
+# Local development secrets only. Copy to .dev.vars (gitignored) for `wrangler dev`.
+# Never commit real peppers or production tokens.
+PEPPER_EXAMPLE_APP_V1=local-dev-pepper-example-app-v1-32b
+PEPPER_ANOTHER_APP_V1=local-dev-pepper-another-app-v1-32b
+LOADTEST_TOKEN=local-dev-loadtest-token-16chars
+LOADTEST_PEPPER_V1=local-dev-loadtest-pepper-v1-32bytes

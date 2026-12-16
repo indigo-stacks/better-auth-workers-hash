@@ -5,6 +5,7 @@ coverage/
 .dev.vars
 .env
 .env.*
+wrangler.loadtest.jsonc
 worker-configuration.d.ts
 .DS_Store
 *.log
