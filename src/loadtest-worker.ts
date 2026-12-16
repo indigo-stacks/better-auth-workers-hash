@@ -7,8 +7,15 @@ export interface LoadTestEnv {
   LOADTEST_PEPPER_V1?: string;
 }
 
-const ISOLATE_ID = crypto.randomUUID();
+let isolateId: string | null = null;
 const textEncoder = new TextEncoder();
+
+function getIsolateId(): string {
+  if (isolateId === null) {
+    isolateId = crypto.randomUUID();
+  }
+  return isolateId;
+}
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -78,7 +85,7 @@ export default {
     if (request.method === "GET" && url.pathname === "/health") {
       return jsonResponse({
         ok: true,
-        isolateId: ISOLATE_ID,
+        isolateId: getIsolateId(),
         wasmMemoryBytes: getArgon2WasmMemoryBytes()
       });
     }
@@ -122,7 +129,7 @@ export default {
           parallelism: profile.parallelism
         },
         hash,
-        isolateId: ISOLATE_ID,
+        isolateId: getIsolateId(),
         wasmMemoryBytes: getArgon2WasmMemoryBytes(),
         serverWallMs: Number(serverWallMs.toFixed(2))
       });
@@ -154,7 +161,7 @@ export default {
       return jsonResponse({
         ok: true,
         valid,
-        isolateId: ISOLATE_ID,
+        isolateId: getIsolateId(),
         wasmMemoryBytes: getArgon2WasmMemoryBytes(),
         serverWallMs: Number(serverWallMs.toFixed(2))
       });
