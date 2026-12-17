@@ -67,7 +67,7 @@ async function derivePbkdf2Format(
   return `${prefix}${iterations}$${bufferToHex(salt.buffer)}$${bufferToHex(hash)}`;
 }
 
-describe("@indigo-stacks/password", () => {
+describe("@indigo-stacks/better-auth-workers-hash", () => {
   describe("Workers PBKDF2 iteration cap guards", () => {
     it("keeps every exported PBKDF2 iteration constant at or below 100,000", () => {
       // Deployed Workers reject PBKDF2 above 100,000 iterations with

@@ -1,5 +1,5 @@
 {
-  "name": "indigo-stacks-password",
+  "name": "better-auth-workers-hash-monorepo",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "build": "pnpm --filter @indigo-stacks/password build",
+    "build": "pnpm --filter @indigo-stacks/better-auth-workers-hash build",
     "check": "pnpm build && pnpm -r check",
     "test:run": "pnpm build && pnpm -r test:run",
     "format": "prettier --write .",

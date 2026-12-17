@@ -1,13 +1,13 @@
-# Indigo Stack Password
+# better-auth-workers-hash
 
 Password hashing for [Better Auth](https://www.better-auth.com/) apps on Cloudflare Workers.
 
 This repository has two parts that share one hash format and one RPC contract:
 
-| Part                                           | Path                | What it is                                                                                                                                                               |
-| ---------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`@indigo-stacks/password`](packages/password) | `packages/password` | npm package. Plugs into Better Auth's `emailAndPassword.password`. Hashes with Web Crypto PBKDF2-HMAC-SHA512 by default, verifies legacy formats, and rehashes on login. |
-| [Hasher Worker](worker)                        | `worker`            | Optional Cloudflare Worker. Runs Argon2id with a per-app pepper and is called over a service binding. Deploy it once per Cloudflare account.                             |
+| Part                                                                           | Path                                | What it is                                                                                                                                                               |
+| ------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`@indigo-stacks/better-auth-workers-hash`](packages/better-auth-workers-hash) | `packages/better-auth-workers-hash` | npm package. Plugs into Better Auth's `emailAndPassword.password`. Hashes with Web Crypto PBKDF2-HMAC-SHA512 by default, verifies legacy formats, and rehashes on login. |
+| [Hasher Worker](worker)                                                        | `worker`                            | Optional Cloudflare Worker. Runs Argon2id with a per-app pepper and is called over a service binding. Deploy it once per Cloudflare account.                             |
 
 Apps install only the package. To move an app to Argon2id, deploy the hasher Worker, add a service binding to it, and pass that binding to `createPasswordHasher({binding})`. Existing hashes keep working and move to Argon2id when users sign in.
 
@@ -33,7 +33,7 @@ pnpm format:check
 
 ## Releasing the package
 
-1. Bump `version` in `packages/password/package.json`.
+1. Bump `version` in `packages/better-auth-workers-hash/package.json`.
 2. Push a tag that matches it, for example `v0.1.0`.
 3. The `publish.yml` workflow publishes to npm with provenance.
 

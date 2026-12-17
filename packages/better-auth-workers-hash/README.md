@@ -1,4 +1,4 @@
-# `@indigo-stacks/password`
+# `@indigo-stacks/better-auth-workers-hash`
 
 Cloudflare Workers-safe password hashing and verification for [Better Auth](https://www.better-auth.com/).
 
@@ -19,9 +19,9 @@ Uses the Web Crypto API (`PBKDF2-HMAC-SHA512` at `100,000` iterations by default
 ## Installation
 
 ```bash
-pnpm add @indigo-stacks/password
+pnpm add @indigo-stacks/better-auth-workers-hash
 # or
-npm install @indigo-stacks/password
+npm install @indigo-stacks/better-auth-workers-hash
 ```
 
 Requires `better-auth` (`^1.0.0`) as a peer dependency for legacy `scrypt` verification.
@@ -31,7 +31,7 @@ Requires `better-auth` (`^1.0.0`) as a peer dependency for legacy `scrypt` verif
 ```ts
 import {betterAuth} from "better-auth";
 import {and, eq} from "drizzle-orm";
-import {createPasswordHasher} from "@indigo-stacks/password";
+import {createPasswordHasher} from "@indigo-stacks/better-auth-workers-hash";
 import {account} from "./db/schema";
 
 export function createAuth(env: Env) {
@@ -100,8 +100,8 @@ Returns `{ hash, verify }` matching Better Auth's `emailAndPassword.password` op
 ## Development
 
 ```bash
-pnpm --filter @indigo-stacks/password check
-pnpm --filter @indigo-stacks/password build
+pnpm --filter @indigo-stacks/better-auth-workers-hash check
+pnpm --filter @indigo-stacks/better-auth-workers-hash build
 ```
 
 ## License

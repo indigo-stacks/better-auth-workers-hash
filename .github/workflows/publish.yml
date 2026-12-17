@@ -1,4 +1,4 @@
-name: Publish @indigo-stacks/password
+name: Publish @indigo-stacks/better-auth-workers-hash
 
 on:
   push:
@@ -22,9 +22,9 @@ jobs:
         env:
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          EXPECTED="v$(node -p "require('./packages/password/package.json').version")"
+          EXPECTED="v$(node -p "require('./packages/better-auth-workers-hash/package.json').version")"
           if [ "$TAG_NAME" != "$EXPECTED" ]; then
-            echo "Tag $TAG_NAME does not match packages/password/package.json ($EXPECTED)" >&2
+            echo "Tag $TAG_NAME does not match packages/better-auth-workers-hash/package.json ($EXPECTED)" >&2
             exit 1
           fi
 
@@ -50,5 +50,5 @@ jobs:
       # Uses npm trusted publishing (OIDC). No NPM_TOKEN secret is needed
       # once the package is linked to this repository and workflow on npmjs.com.
       - name: Publish to npm with provenance
-        working-directory: packages/password
+        working-directory: packages/better-auth-workers-hash
         run: npm publish --access public --provenance

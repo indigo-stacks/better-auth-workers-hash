@@ -1,5 +1,5 @@
 import {WorkerEntrypoint} from "cloudflare:workers";
-import type {PasswordHasherBinding} from "@indigo-stacks/password";
+import type {PasswordHasherBinding} from "@indigo-stacks/better-auth-workers-hash";
 import {computeArgon2idRaw} from "./argon2-wasm";
 import {
   DEFAULT_ARGON2_PROFILE,
@@ -14,7 +14,7 @@ export const MIN_PEPPER_BYTES = 16;
 const textEncoder = new TextEncoder();
 
 /**
- * The RPC contract is defined by `@indigo-stacks/password`, which calls this
+ * The RPC contract is defined by `@indigo-stacks/better-auth-workers-hash`, which calls this
  * Worker through a service binding. Implementing that type here makes any
  * drift between the two a type error.
  */

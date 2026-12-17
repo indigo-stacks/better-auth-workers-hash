@@ -1,17 +1,17 @@
 {
-  "name": "@indigo-stacks/password",
+  "name": "@indigo-stacks/better-auth-workers-hash",
   "version": "0.1.0",
   "description": "Cloudflare Workers-safe password hashing for Better Auth with PBKDF2-HMAC-SHA512, legacy format verification, rehash-on-login, and optional RPC binding delegation.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://github.com/indigo-stacks/password/tree/main/packages/password#readme",
+  "homepage": "https://github.com/indigo-stacks/better-auth-workers-hash/tree/main/packages/better-auth-workers-hash#readme",
   "bugs": {
-    "url": "https://github.com/indigo-stacks/password/issues"
+    "url": "https://github.com/indigo-stacks/better-auth-workers-hash/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/indigo-stacks/password.git",
-    "directory": "packages/password"
+    "url": "git+https://github.com/indigo-stacks/better-auth-workers-hash.git",
+    "directory": "packages/better-auth-workers-hash"
   },
   "keywords": [
     "better-auth",

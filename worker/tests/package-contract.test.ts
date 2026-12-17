@@ -1,10 +1,13 @@
 import {exports} from "cloudflare:workers";
 import {describe, expect, it, vi} from "vitest";
-import {createPasswordHasher, isBindingHash} from "@indigo-stacks/password";
+import {
+  createPasswordHasher,
+  isBindingHash
+} from "@indigo-stacks/better-auth-workers-hash";
 
 // Runs the published package against the real RPC entrypoint so that the
 // hash format and method signatures cannot drift apart.
-describe("@indigo-stacks/password with the hasher binding", () => {
+describe("@indigo-stacks/better-auth-workers-hash with the hasher binding", () => {
   it("hashes and verifies through the RPC entrypoint", async () => {
     const hasher = createPasswordHasher({binding: exports.ExampleAppHasher});
 

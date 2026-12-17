@@ -34,7 +34,7 @@ Shared Argon2id password-hashing Cloudflare Worker for Indigo Stack applications
 Run the commands in this file from the `worker/` directory unless noted. Run `pnpm install` once from the repository root.
 
 ```bash
-pnpm --filter @indigo-stacks/password build   # once: the worker imports the package's types
+pnpm --filter @indigo-stacks/better-auth-workers-hash build   # once: the worker imports the package's types
 pnpm check          # TypeScript type check
 pnpm wasm:check     # Verify src/wasm/*.wasm match hash-wasm@4.13.0 byte for byte
 pnpm test:run       # Run unit + workerd RPC entrypoint tests (vitest + @cloudflare/vitest-pool-workers)
