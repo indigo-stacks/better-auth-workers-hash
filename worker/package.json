@@ -1,0 +1,26 @@
+{
+  "name": "@indigo-stacks/password-hasher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.example.jsonc",
+    "dev:loadtest": "wrangler dev --config wrangler.loadtest.example.jsonc --port 8788",
+    "check": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "wasm:extract": "node scripts/extract-wasm.mjs",
+    "wasm:check": "node scripts/extract-wasm.mjs --check",
+    "loadtest": "node scripts/load-test.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.22.0",
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@indigo-stacks/password": "workspace:*",
+    "@types/node": "^26.6.12",
+    "hash-wasm": "4.13.0",
+    "typescript": "^6.0.3",
+    "vitest": "~4.1.12",
+    "wrangler": "^4.173.1"
+  }
+}

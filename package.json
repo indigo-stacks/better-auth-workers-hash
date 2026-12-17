@@ -1,32 +1,20 @@
 {
-  "name": "@indigo-stacks/password-hasher",
-  "version": "0.1.0",
+  "name": "indigo-stacks-password",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "packageManager": "pnpm@11.22.0",
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "wrangler dev --config wrangler.example.jsonc",
-    "dev:loadtest": "wrangler dev --config wrangler.loadtest.example.jsonc --port 8788",
-    "check": "tsc --noEmit",
+    "build": "pnpm --filter @indigo-stacks/password build",
+    "check": "pnpm build && pnpm -r check",
+    "test:run": "pnpm build && pnpm -r test:run",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "vitest",
-    "test:run": "vitest run",
-    "wasm:extract": "node scripts/extract-wasm.mjs",
-    "wasm:check": "node scripts/extract-wasm.mjs --check",
-    "loadtest": "node scripts/load-test.mjs"
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.22.0",
-    "@cloudflare/workers-types": "^5.20261214.1",
-    "@types/node": "^26.6.12",
-    "hash-wasm": "4.13.0",
-    "prettier": "^3.10.3",
-    "typescript": "^6.0.3",
-    "vitest": "~4.1.12",
-    "wrangler": "^4.173.1"
+    "prettier": "^3.10.3"
   }
 }

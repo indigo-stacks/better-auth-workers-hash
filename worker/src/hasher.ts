@@ -1,4 +1,5 @@
 import {WorkerEntrypoint} from "cloudflare:workers";
+import type {PasswordHasherBinding} from "@indigo-stacks/password";
 import {computeArgon2idRaw} from "./argon2-wasm";
 import {
   DEFAULT_ARGON2_PROFILE,
@@ -12,11 +13,12 @@ export const MIN_PEPPER_BYTES = 16;
 
 const textEncoder = new TextEncoder();
 
-export interface PasswordHasherRpc {
-  hash(password: string): Promise<string>;
-  verify(password: string, storedHash: string): Promise<boolean>;
-  needsRehash(storedHash: string): Promise<boolean>;
-}
+/**
+ * The RPC contract is defined by `@indigo-stacks/password`, which calls this
+ * Worker through a service binding. Implementing that type here makes any
+ * drift between the two a type error.
+ */
+export type PasswordHasherRpc = PasswordHasherBinding;
 
 export interface AppHasherConfig {
   /** Logical app label used only in configuration error messages. */

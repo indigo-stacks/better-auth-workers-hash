@@ -1,0 +1,54 @@
+name: Publish @indigo-stacks/password
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Check, Test & Publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Verify tag matches package version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          EXPECTED="v$(node -p "require('./packages/password/package.json').version")"
+          if [ "$TAG_NAME" != "$EXPECTED" ]; then
+            echo "Tag $TAG_NAME does not match packages/password/package.json ($EXPECTED)" >&2
+            exit 1
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "pnpm"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm check
+
+      - name: Test
+        run: pnpm test:run
+
+      # Uses npm trusted publishing (OIDC). No NPM_TOKEN secret is needed
+      # once the package is linked to this repository and workflow on npmjs.com.
+      - name: Publish to npm with provenance
+        working-directory: packages/password
+        run: npm publish --access public --provenance
