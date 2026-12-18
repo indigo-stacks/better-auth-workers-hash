@@ -1,13 +1,13 @@
 import {WorkerEntrypoint} from "cloudflare:workers";
-import type {PasswordHasherBinding} from "@indigo-stacks/better-auth-workers-hash";
-import {computeArgon2idRaw} from "./argon2-wasm";
+import type {PasswordHasherBinding} from "../types.js";
+import {computeArgon2idRaw} from "./argon2-wasm.js";
 import {
   DEFAULT_ARGON2_PROFILE,
   MAX_PASSWORD_BYTES,
   formatStoredHash,
   parseStoredHash,
   type Argon2Profile
-} from "./phc";
+} from "./phc.js";
 
 export const MIN_PEPPER_BYTES = 16;
 

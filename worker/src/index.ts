@@ -1,7 +1,16 @@
-import {BasePasswordHasher, type AppHasherConfig} from "./hasher";
+import {
+  BasePasswordHasher,
+  type AppHasherConfig
+} from "@indigo-stacks/better-auth-workers-hash/worker";
 
-export type {AppHasherConfig, PasswordHasherRpc} from "./hasher";
-export type {Argon2Profile, OwaspProfileName} from "./phc";
+export type {
+  AppHasherConfig,
+  PasswordHasherRpc
+} from "@indigo-stacks/better-auth-workers-hash/worker";
+export type {
+  Argon2Profile,
+  OwaspProfileName
+} from "@indigo-stacks/better-auth-workers-hash/worker";
 
 export interface Env {
   /**

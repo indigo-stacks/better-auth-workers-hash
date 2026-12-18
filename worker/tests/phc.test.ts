@@ -5,7 +5,7 @@ import {
   encodePhcBase64,
   formatStoredHash,
   parseStoredHash
-} from "../src/phc";
+} from "@indigo-stacks/better-auth-workers-hash/worker";
 
 describe("PHC string formatting and parsing", () => {
   const sampleSalt = new Uint8Array(16).map((_, i) => i + 1);

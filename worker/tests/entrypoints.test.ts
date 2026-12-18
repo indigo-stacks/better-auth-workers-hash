@@ -1,6 +1,6 @@
 import {exports} from "cloudflare:workers";
 import {describe, expect, it} from "vitest";
-import {getArgon2WasmMemoryBytes} from "../src/argon2-wasm";
+import {getArgon2WasmMemoryBytes} from "@indigo-stacks/better-auth-workers-hash/worker";
 
 describe("Worker HTTP route and RPC entrypoints", () => {
   it("returns 404 on every HTTP route (no public route)", async () => {

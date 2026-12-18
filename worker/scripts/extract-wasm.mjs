@@ -20,7 +20,10 @@ const hashWasmPkgPath = path.join(
   "hash-wasm",
   "package.json"
 );
-const outDir = path.join(rootDir, "src", "wasm");
+const outDir = path.resolve(
+  rootDir,
+  "../packages/better-auth-workers-hash/src/worker/wasm"
+);
 
 const MODULES = ["argon2", "blake2b"];
 

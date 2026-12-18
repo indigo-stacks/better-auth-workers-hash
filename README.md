@@ -22,6 +22,13 @@ Apps install only the package. To move an app to Argon2id, deploy the hasher Wor
 
 The package defines the binding type (`PasswordHasherBinding`). The worker implements it, and a contract test runs the package against the real worker entrypoint.
 
+## Deploy your own hasher from a private repo
+
+Install v0.2.0 or later and extend `BasePasswordHasher` from
+`@indigo-stacks/better-auth-workers-hash/worker` in your private repository.
+See the [complete setup and pepper backup rules](worker/README.md#deploy-your-own-hasher-from-a-private-repo).
+The main client entry does not import the Worker runtime or Wasm.
+
 ## Development
 
 ```bash
@@ -34,7 +41,7 @@ pnpm format:check
 ## Releasing the package
 
 1. Bump `version` in `packages/better-auth-workers-hash/package.json`.
-2. Push a tag that matches it, for example `v0.1.0`.
+2. Push a tag that matches it, for example `v0.2.0`.
 3. The `publish.yml` workflow publishes to npm with provenance.
 
 ## License

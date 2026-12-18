@@ -92,6 +92,112 @@ Returns `{ hash, verify }` matching Better Auth's `emailAndPassword.password` op
 - `needsRehash(hash, options?)` — resolves to `true` when `hash` does not match the active target format and parameters. With a `binding`, Argon2id hashes are checked by `binding.needsRehash()`.
 - `constantTimeEqual(a, b)` — constant-time `Uint8Array` comparison (`crypto.subtle.timingSafeEqual` on Workers, full-length XOR fallback elsewhere).
 
+## Deploy your own hasher from a private repo
+
+Requires **Workers Paid**. Keep app-specific entrypoints and Wrangler configuration
+in your private repo, not in this public repository. The `./worker` export includes
+the runtime and its static Wasm modules. The main client export does not import
+this runtime or Wasm.
+
+Install the package and Wrangler in the private hasher project:
+
+```bash
+pnpm add @indigo-stacks/better-auth-workers-hash@^0.2.0
+pnpm add -D wrangler typescript @cloudflare/workers-types
+```
+
+Create `src/index.ts`:
+
+```ts
+import {
+  BasePasswordHasher,
+  type AppHasherConfig
+} from "@indigo-stacks/better-auth-workers-hash/worker";
+
+interface Env {
+  PEPPER_MY_APP_V1?: string;
+}
+
+export class MyAppHasher extends BasePasswordHasher<Env> {
+  protected getConfig(): AppHasherConfig {
+    return {
+      app: "my-app",
+      activePepperVersion: 1,
+      peppers: {1: this.env.PEPPER_MY_APP_V1}
+    };
+  }
+}
+
+export default {
+  fetch() {
+    return new Response("Not found", {status: 404});
+  }
+};
+```
+
+Create `wrangler.jsonc` in the same project:
+
+```jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "password-hasher",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": []
+}
+```
+
+Wrangler bundles the package's `*.wasm` imports as CompiledWasm modules. No custom
+Wasm loader or runtime compilation is needed. Keep public routes disabled.
+
+### Back up peppers before deployment
+
+**A lost pepper makes all hashes created with it permanently unverifiable.**
+Affected users must reset their passwords.
+
+1. Generate a pepper with `openssl rand -base64 32`.
+2. Before uploading or deploying, save it in your team password manager with the
+   app name, Worker secret name, pepper version, creation date, and Cloudflare
+   account / Worker name.
+3. Upload the same value to the hasher Worker only, then deploy from the private
+   project:
+   ```bash
+   pnpm wrangler secret put PEPPER_MY_APP_V1
+   pnpm wrangler deploy
+   ```
+4. Never copy peppers to consuming apps, CI logs, or Git history.
+5. For rotation, generate and back up a new pepper first. Upload it as
+   `PEPPER_MY_APP_V2`, retain version `1` in `peppers`, add version `2`, and set
+   `activePepperVersion: 2`. Old hashes still verify; `needsRehash()` requests an
+   upgrade on sign-in. Remove the old version and Worker secret only after all
+   active users migrate, or after intentionally invalidating remaining old
+   credentials. Keep the old backup archived under your retention policy.
+
+In the consuming app's `wrangler.jsonc`, bind the exported class:
+
+```jsonc
+{
+  "services": [
+    {
+      "binding": "PASSWORD_HASHER",
+      "service": "password-hasher",
+      "entrypoint": "MyAppHasher"
+    }
+  ]
+}
+```
+
+Then use `createPasswordHasher({binding: env.PASSWORD_HASHER})` from the main
+package entry in the consuming app. Only the hasher Worker needs pepper secrets.
+
+The `./worker` entry also exports `AppHasherConfig`, `PasswordHasherRpc`,
+`Argon2Profile`, `OwaspProfileName`, `DEFAULT_ARGON2_PROFILE`, and `OWASP_PROFILES`,
+plus the low-level hashing, PHC, and Wasm memory helpers used by the example load
+test. It runs only in the Cloudflare Workers runtime.
+
 ## Cloudflare Workers Limits and CPU Budget
 
 - **100,000 iteration hard cap**: Deployed Cloudflare Workers throw `NotSupportedError` for PBKDF2 counts above `100,000` on both Free and Paid plans. Local runtimes (`wrangler dev`, `workerd`, Node.js) do **not** enforce this limit, so `createPasswordHasher()` rejects counts above `100,000` upfront.
@@ -106,4 +212,4 @@ pnpm --filter @indigo-stacks/better-auth-workers-hash build
 
 ## License
 
-MIT. See [LICENSE](LICENSE). This package is MIT even though the rest of this repository is AGPL-3.0-only.
+MIT. See [LICENSE](LICENSE) and the Wasm license notice in `dist/worker/wasm/NOTICE`.
