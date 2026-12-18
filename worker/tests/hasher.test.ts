@@ -4,8 +4,8 @@ import {
   needsRehashWithConfig,
   verifyWithConfig,
   type AppHasherConfig
-} from "../src/hasher";
-import {OWASP_PROFILES} from "../src/phc";
+} from "@indigo-stacks/better-auth-workers-hash/worker";
+import {OWASP_PROFILES} from "@indigo-stacks/better-auth-workers-hash/worker";
 
 const PEPPER_V1 = "pepper-v1-test-secret-at-least-32-bytes";
 const PEPPER_V2 = "pepper-v2-rotated-secret-at-least-32-bytes";

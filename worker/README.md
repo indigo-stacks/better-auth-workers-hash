@@ -22,7 +22,7 @@ Shared Argon2id password-hashing Cloudflare Worker for Indigo Stack applications
 > 1. `hash-wasm` embeds base64 Wasm and calls `WebAssembly.compile()` at runtime, which Cloudflare Workers forbids (`CompileError: WebAssembly.compile(): Wasm code generation disallowed by embedder`).
 > 2. `argon2Internal()` creates a brand-new `WebAssembly.Instance` and linear memory on every call and awaits `hashFunc()` microtasks between `setMemorySize()` and `calculate()`, allowing concurrent calls in one isolate to allocate overlapping 19/46 MiB memories.
 >
-> Extracting `argon2.wasm` and `blake2b.wasm` as static `WebAssembly.Module` imports (`scripts/extract-wasm.mjs`) and executing Argon2id synchronously on a single reused instance per isolate eliminates both issues while remaining byte-for-byte compatible with RFC 9106 and `hash-wasm`.
+> The package owns the runtime and Wasm binaries. Extracting `argon2.wasm` and `blake2b.wasm` as static `WebAssembly.Module` imports (`scripts/extract-wasm.mjs`) and executing Argon2id synchronously on a single reused instance per isolate eliminates both issues while remaining byte-for-byte compatible with RFC 9106 and `hash-wasm`.
 
 ## Requirements
 
@@ -34,19 +34,132 @@ Shared Argon2id password-hashing Cloudflare Worker for Indigo Stack applications
 Run the commands in this file from the `worker/` directory unless noted. Run `pnpm install` once from the repository root.
 
 ```bash
-pnpm --filter @indigo-stacks/better-auth-workers-hash build   # once: the worker imports the package's types
+pnpm --filter @indigo-stacks/better-auth-workers-hash build   # build the shared runtime and copy its Wasm modules
 pnpm check          # TypeScript type check
-pnpm wasm:check     # Verify src/wasm/*.wasm match hash-wasm@4.13.0 byte for byte
+pnpm wasm:check     # Verify the package Wasm modules match hash-wasm@4.13.0 byte for byte
 pnpm test:run       # Run unit + workerd RPC entrypoint tests (vitest + @cloudflare/vitest-pool-workers)
 ```
 
 For local `wrangler dev`, copy `.dev.vars.example` to `.dev.vars` (gitignored) and fill in local-only placeholder secrets.
 
-## Adding an App Entrypoint
+## Deploy your own hasher from a private repo
 
-1. Declare the app's pepper secret on `Env` and export a `BasePasswordHasher<Env>` subclass in `src/index.ts`:
+Requires **Workers Paid**. Keep app-specific entrypoints and Wrangler configuration
+in your private repo, not in this public repository. The `./worker` export includes
+the runtime and its static Wasm modules. The main client export does not import
+this runtime or Wasm.
+
+Install the package and Wrangler in the private hasher project:
+
+```bash
+pnpm add @indigo-stacks/better-auth-workers-hash@^0.2.0
+pnpm add -D wrangler typescript @cloudflare/workers-types
+```
+
+Create `src/index.ts`:
 
 ```ts
+import {
+  BasePasswordHasher,
+  type AppHasherConfig
+} from "@indigo-stacks/better-auth-workers-hash/worker";
+
+interface Env {
+  PEPPER_MY_APP_V1?: string;
+}
+
+export class MyAppHasher extends BasePasswordHasher<Env> {
+  protected getConfig(): AppHasherConfig {
+    return {
+      app: "my-app",
+      activePepperVersion: 1,
+      peppers: {1: this.env.PEPPER_MY_APP_V1}
+    };
+  }
+}
+
+export default {
+  fetch() {
+    return new Response("Not found", {status: 404});
+  }
+};
+```
+
+Create `wrangler.jsonc` in the same project:
+
+```jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "password-hasher",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": []
+}
+```
+
+Wrangler bundles the package's `*.wasm` imports as CompiledWasm modules. No custom
+Wasm loader or runtime compilation is needed. Keep public routes disabled.
+
+### Back up peppers before deployment
+
+**A lost pepper makes all hashes created with it permanently unverifiable.**
+Affected users must reset their passwords.
+
+1. Generate a pepper with `openssl rand -base64 32`.
+2. Before uploading or deploying, save it in your team password manager with the
+   app name, Worker secret name, pepper version, creation date, and Cloudflare
+   account / Worker name.
+3. Upload the same value to the hasher Worker only, then deploy from the private
+   project:
+   ```bash
+   pnpm wrangler secret put PEPPER_MY_APP_V1
+   pnpm wrangler deploy
+   ```
+4. Never copy peppers to consuming apps, CI logs, or Git history.
+5. For rotation, generate and back up a new pepper first. Upload it as
+   `PEPPER_MY_APP_V2`, retain version `1` in `peppers`, add version `2`, and set
+   `activePepperVersion: 2`. Old hashes still verify; `needsRehash()` requests an
+   upgrade on sign-in. Remove the old version and Worker secret only after all
+   active users migrate, or after intentionally invalidating remaining old
+   credentials. Keep the old backup archived under your retention policy.
+
+In the consuming app's `wrangler.jsonc`, bind the exported class:
+
+```jsonc
+{
+  "services": [
+    {
+      "binding": "PASSWORD_HASHER",
+      "service": "password-hasher",
+      "entrypoint": "MyAppHasher"
+    }
+  ]
+}
+```
+
+Then use `createPasswordHasher({binding: env.PASSWORD_HASHER})` from the main
+package entry in the consuming app. Only the hasher Worker needs pepper secrets.
+
+The `./worker` entry also exports `AppHasherConfig`, `PasswordHasherRpc`,
+`Argon2Profile`, `OwaspProfileName`, `DEFAULT_ARGON2_PROFILE`, and `OWASP_PROFILES`,
+plus the low-level hashing, PHC, and Wasm memory helpers used by the example load
+test. It runs only in the Cloudflare Workers runtime.
+
+## Adding an App Entrypoint
+
+For public examples only, declare the pepper secret on `Env` and export a
+`BasePasswordHasher<Env>` subclass in `src/index.ts`. Keep real private app
+entrypoints in a private repo as described above:
+
+```ts
+import {
+  BasePasswordHasher,
+  type AppHasherConfig
+} from "@indigo-stacks/better-auth-workers-hash/worker";
+
 export interface Env {
   PEPPER_MY_APP_V1?: string;
 }
@@ -202,4 +315,4 @@ LOADTEST_TOKEN=local-dev-token-123456 pnpm loadtest -- --url http://127.0.0.1:87
 
 ## License
 
-MIT. See [LICENSE](../LICENSE) and [src/wasm/NOTICE](./src/wasm/NOTICE).
+MIT. See [LICENSE](../LICENSE) and the [Wasm NOTICE](../packages/better-auth-workers-hash/src/worker/wasm/NOTICE).

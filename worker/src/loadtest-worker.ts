@@ -1,6 +1,13 @@
-import {getArgon2WasmMemoryBytes} from "./argon2-wasm";
-import {hashWithConfig, verifyWithConfig, type AppHasherConfig} from "./hasher";
-import {OWASP_PROFILES, type OwaspProfileName} from "./phc";
+import {getArgon2WasmMemoryBytes} from "@indigo-stacks/better-auth-workers-hash/worker";
+import {
+  hashWithConfig,
+  verifyWithConfig,
+  type AppHasherConfig
+} from "@indigo-stacks/better-auth-workers-hash/worker";
+import {
+  OWASP_PROFILES,
+  type OwaspProfileName
+} from "@indigo-stacks/better-auth-workers-hash/worker";
 
 export interface LoadTestEnv {
   LOADTEST_TOKEN?: string;

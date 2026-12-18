@@ -1,6 +1,12 @@
 import {describe, expect, it} from "vitest";
-import {computeArgon2idRaw, getArgon2WasmMemoryBytes} from "../src/argon2-wasm";
-import {DEFAULT_ARGON2_PROFILE, formatStoredHash} from "../src/phc";
+import {
+  computeArgon2idRaw,
+  getArgon2WasmMemoryBytes
+} from "@indigo-stacks/better-auth-workers-hash/worker";
+import {
+  DEFAULT_ARGON2_PROFILE,
+  formatStoredHash
+} from "@indigo-stacks/better-auth-workers-hash/worker";
 
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes)
